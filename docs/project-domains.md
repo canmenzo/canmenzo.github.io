@@ -11,7 +11,7 @@ node scripts/build-project-sites.mjs
 | Domain | Output directory |
 | --- | --- |
 | detkit.menzo.dev | dist-projects/detkit |
-| threatintel.menzo.dev | dist-projects/threatintel |
+| threatintel.menzo.dev | dist-projects/threatintel (local preview only, not published) |
 | logibar.menzo.dev | dist-projects/logibar |
 | numbers.menzo.dev | dist-projects/numbers |
 
@@ -38,14 +38,14 @@ Each subdomain is the GitHub Pages site of its own repository, deployed by that 
 | Domain | Repository | Workflow trigger |
 | --- | --- | --- |
 | detkit.menzo.dev | canmenzo/detkit | push to `main`, manual |
-| threatintel.menzo.dev | canmenzo/ThreatIntelSearch | manual |
+| threatintel.menzo.dev | canmenzo/ThreatIntelSearch (its own `docs/`) | push to `main` touching `docs/`, manual |
 | logibar.menzo.dev | canmenzo/logibar | manual |
 | numbers.menzo.dev | canmenzo/numbers | manual |
 
 Changes here do not redeploy the subdomains. After editing a project page, shared CSS, fonts, or the build script, run:
 
 ```sh
-for r in detkit ThreatIntelSearch logibar numbers; do gh workflow run pages.yml -R canmenzo/$r; done
+for r in detkit logibar numbers; do gh workflow run pages.yml -R canmenzo/$r; done
 ```
 
 Cloudflare DNS has a proxied `CNAME <name> -> canmenzo.github.io` per subdomain; each repository's Pages custom domain selects the site. Every record, apex included, is proxied and Cloudflare terminates HTTPS (SSL mode Full), because `.dev` is HSTS-preloaded and a site whose GitHub certificate is late does not load at all. Because those repositories are project sites of `canmenzo.github.io`, `menzo.dev/numbers/` and `menzo.dev/detkit/` redirect to their subdomains.
@@ -62,7 +62,9 @@ The gallery uses eight dark product covers based on real project imagery, the ap
 
 `docs/project-thumbnail-prompts.json` records every cover, exact prompt, source reference, final asset and social export. Rebuild the gallery WebP files with `python scripts/build-project-thumbnails.py` on the Mac mini.
 
-ThreatIntelSearch and Logibar use their product sharing images on their standalone pages. Publish those subdomains with their existing manual Pages workflows after changes here.
+Logibar uses its product sharing image on its standalone page. Publish that subdomain with its existing manual Pages workflow after changes here.
+
+threatintel.menzo.dev is the exception to the hosting above: since 2026-12-03 it is built from `canmenzo/ThreatIntelSearch/docs/` (index.html, style.css, privacy.html, its own og.png and screenshots, in the same style as explain.menzo.dev and babil.menzo.dev), and that repository's `pages.yml` publishes `docs/` on push. `projects/threatintel/` and its assets here no longer reach the live subdomain, so edit the page in that repository instead.
 
 ## blogspot.menzo.dev
 
